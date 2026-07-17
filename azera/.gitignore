@@ -1,0 +1,25 @@
+    # Ignore build artifacts
+    build/
+    dist/
+
+    # Ignore log files
+    *.log
+    application/logs/
+
+    # Ignore node modules
+    node_modules/
+
+    # Ignore environment variables
+    .env
+
+    # Ignore installed flag
+    installed.flag
+    
+    # Ignore vendor folder
+    #vendor/
+
+    # Ignore composer lock files
+    composer.lock
+
+    # Ignore public uploads
+    public/uploads/

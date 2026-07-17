@@ -1,0 +1,154 @@
+/* Sidebar Main Styles */
+.sidebar-container {
+  display: flex;
+  position: fixed;
+  left: 20px;
+  top: 20px;
+  height: calc(100% - 40px);
+  z-index: 1000;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  backdrop-filter: blur(5px);
+}
+
+/* Primary sidebar with icons */
+.primary-sidebar {
+  width: 70px;
+  background: #2c3e50; /* Blue from reference */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1001;
+  padding: 20px 0;
+  gap: 12px; /* Space between menu items */
+}
+
+/* Secondary panel with submenu */
+.secondary-sidebar {
+  width: 0;
+  background: #486581; /* Lighter purple */
+  height: 100%;
+  overflow: hidden;
+  transition: width 0.3s ease;
+  z-index: 1000;
+}
+
+/* Secondary sidebar expanded state */
+.secondary-sidebar.expanded {
+  width: 220px;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Main menu items */
+.menu-item {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: white;
+}
+
+/* Active state for main menu */
+.menu-item.active {
+  background: #8a7eef;
+}
+
+/* Menu icons */
+.menu-icon {
+  width: 24px;
+  height: 24px;
+  filter: brightness(0) invert(1); /* Make icons white */
+}
+
+/* Submenu container */
+.submenu {
+  padding: 20px;
+  display: none;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Show active submenu */
+.submenu.active {
+  display: block;
+}
+
+/* Submenu items */
+.submenu-item {
+  color: white;
+  padding: 12px 20px;
+  margin-bottom: 8px;
+  display: block;
+  text-decoration: none;
+  border-radius: 20px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+/* Submenu item hover and active states */
+.submenu-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.submenu-item.active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Module title in secondary sidebar */
+.module-title {
+  padding: 20px;
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 15px;
+}
+
+/* Adjust main content to accommodate sidebar */
+.wrapper-with-sidebar {
+  margin-left: 70px;
+  transition: margin-left 0.3s ease;
+}
+
+/* Adjust main content when sidebar is expanded */
+.wrapper-with-sidebar.shifted {
+  margin-left: 290px; /* 70px primary + 220px secondary */
+}
+
+/* Settings and info buttons at bottom of primary sidebar */
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Special highlighted menu items (like active) */
+.submenu-item.highlighted {
+  background: #5f48e6;
+  color: white;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+/* Hide sidebar on small mobile screens only (phones) */
+@media (max-width: 767px) {
+  .sidebar-container {
+    display: none !important;
+  }
+  
+  /* Remove left margin from main content on mobile */
+  .wrapper-with-sidebar {
+    margin-left: 0 !important;
+  }
+  
+  .wrapper-with-sidebar.shifted {
+    margin-left: 0 !important;
+  }
+}

@@ -1,0 +1,40 @@
+# Ignore build artifacts
+build/
+dist/
+**/.dart_tool/
+**/.gradle/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/Generated.xcconfig
+**/Flutter.podspec
+
+# Ignore log files
+*.log
+application/logs/
+azera/application/logs/
+
+# Ignore node modules
+node_modules/
+
+# Ignore environment variables / secrets
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Ignore installed flag
+installed.flag
+
+# Ignore vendor folder
+#vendor/
+
+# Ignore composer lock files
+composer.lock
+
+# Ignore public uploads
+public/uploads/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml

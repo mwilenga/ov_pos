@@ -1,0 +1,31 @@
+<?php 
+$lang['groups_manage'] = 'Manage Groups';
+$lang['groups_info'] = 'Group Info';
+$lang['groups_name'] = 'Name';
+$lang['groups_description'] = 'Description';
+$lang['groups_created_by'] = 'Created By';
+$lang['groups_created_date'] = 'Created Date';
+$lang['groups_updated_by'] = 'Updated By';
+$lang['groups_updated_date'] = 'Updated Date';
+$lang['groups_members'] = 'Members';
+$lang['groups_confirm_delete'] = 'Are you sure you want to delete the selected groups?';
+$lang['groups_none_selected'] = 'You have not selected any groups to delete';
+$lang['groups_successful_adding'] = 'You have successfully added Group';
+$lang['groups_successful_updating'] = 'You have successfully updated Group';
+$lang['groups_successful_deleted'] = 'You have successfully deleted';
+$lang['groups_one_or_multiple'] = 'group(s)';
+$lang['groups_cannot_be_deleted'] = 'Could not delete selected groups, one or more groups has members assigned';
+$lang['groups_entity_type_customer'] = 'Customers';
+$lang['groups_entity_type_supplier'] = 'Suppliers';
+$lang['groups_add_member'] = 'Add Member';
+$lang['groups_remove_member'] = 'Remove Member';
+$lang['groups_entity_successful_add'] = 'Successfully added member to group';
+$lang['groups_entity_error_add'] = 'Error adding member to group';
+$lang['groups_entity_successful_remove'] = 'Successfully removed member from group';
+$lang['groups_entity_error_remove'] = 'Error removing member from group';
+$lang['groups_no_entities_found'] = 'No members found in this group';
+$lang['groups_new'] = 'New Group';
+$lang['groups_no_groups_to_display'] = 'No Groups to display';
+$lang['groups_confirm_restore'] = 'Are you sure you want to restore the selected group(s)?';
+$lang['groups_error_adding_updating'] = 'Error adding/updating group';
+?>

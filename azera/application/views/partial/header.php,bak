@@ -1,0 +1,44 @@
+<?php if($this->uri->segment(1) == 'home') : ?>
+    <!-- PWA Header Only Shows on Home/Dashboard -->
+    <header class="pwa-header">
+        <div class="pwa-header-content">
+            <button class="pwa-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="pwa-logo">
+                <img src="<?php echo base_url('images/logos/vendbox_white.png'); ?>" alt="<?php echo $this->config->item('company'); ?>">
+            </div>
+            
+            <div class="pwa-user-info">
+                <div class="pwa-welcome">Hi, <?php echo $user_info->first_name; ?></div>
+                <div class="pwa-avatar"><?php echo substr($user_info->first_name, 0, 1); ?></div>
+            </div>
+        </div>
+        
+        <nav class="pwa-mobile-menu">
+            <ul>
+                <?php foreach($allowed_modules as $module): ?>
+                <li>
+                    <a href="<?php echo site_url($module->module_id); ?>">
+                        <img src="<?php echo base_url('images/menubar/' . $module->module_id . '.png'); ?>" alt="<?php echo $this->lang->line('module_'.$module->module_id); ?>">
+                        <span><?php echo $this->lang->line('module_'.$module->module_id); ?></span>
+                    </a>
+                </li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+    </header>
+    
+    <style>
+        /* Temporarily hide original header on home screen */
+        .topbar, .navbar {
+            display: none !important;
+        }
+        
+        /* Adjust content spacing */
+        .container {
+            padding-top: 70px;
+        }
+    </style>
+<?php endif; ?>

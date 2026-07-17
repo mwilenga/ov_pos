@@ -1,0 +1,389 @@
+<?php $this->load->view("partial/header"); ?>
+
+<script type="text/javascript">
+    dialog_support.init("a.modal-dlg");
+    
+    // PWA enhancement: Add to homescreen prompt
+    if (typeof window.addEventListener !== 'undefined') {
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // You could show an install button here
+            console.log('PWA install prompt available');
+        });
+    }
+</script>
+
+<div class="dashboard-container">
+    <header class="app-header">
+        <div class="user-greeting">
+            <h1 class="welcome-message">
+                <?php echo $this->lang->line('common_welcome') . ' ' . $user_info->first_name; ?>
+            </h1>
+            <p class="last-login">Last login: <?php echo date('M j, Y g:i a'); ?></p>
+        </div>
+        <div class="app-controls">
+            <button class="app-menu-btn" aria-label="Menu">
+                <span class="menu-icon"></span>
+            </button>
+        </div>
+    </header>
+
+    <main class="app-grid">
+        <?php 
+        $button_colors = ['card-salmon', 'card-teal', 'card-indigo', 'card-amber', 'card-deep-purple', 'card-blue', 'card-green'];
+        $color_index = 0;
+        
+        foreach ($allowed_modules as $module) : ?>
+            <?php
+            $module_id = $module->module_id;
+            $module_url = site_url($module_id);
+            $image_url = base_url() . 'images/menubar/' . $module_id . '.png';
+            $button_class = $button_colors[$color_index % count($button_colors)];
+            $color_index++;
+            ?>
+            <a href="<?php echo $module_url; ?>" class="app-card <?php echo $button_class; ?>">
+                <div class="card-icon">
+                    <img src="<?php echo $image_url; ?>" alt="<?php echo $this->lang->line("module_".$module->module_id); ?>" loading="lazy">
+                </div>
+                <h3 class="card-title"><?php echo $this->lang->line("module_".$module->module_id) ?></h3>
+                <div class="card-badge">New</div>
+            </a>
+        <?php endforeach; ?>
+    </main>
+
+    <nav class="app-bottom-nav">
+        <a href="<?php echo site_url(); ?>" class="nav-item active">
+            <i class="nav-icon">🏠</i>
+            <span class="nav-label">Home</span>
+        </a>
+        <a href="<?php echo site_url('reports'); ?>" class="nav-item">
+            <i class="nav-icon">📊</i>
+            <span class="nav-label">Reports</span>
+        </a>
+        <a href="<?php echo site_url('config'); ?>" class="nav-item">
+            <i class="nav-icon">⚙️</i>
+            <span class="nav-label">Settings</span>
+        </a>
+        <a href="<?php echo site_url('logout'); ?>" class="nav-item">
+            <i class="nav-icon">🚪</i>
+            <span class="nav-label">Logout</span>
+        </a>
+    </nav>
+</div>
+
+<?php $this->load->view("partial/footer"); ?>
+
+<style>
+/* Mobile-first base styles */
+:root {
+    --primary-color: #4361ee;
+    --text-dark: #2b2d42;
+    --text-light: #8d99ae;
+    --bg-light: #edf2f4;
+    --card-radius: 16px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.5;
+    color: var(--text-dark);
+    background-color: var(--bg-light);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background: white;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.user-greeting h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.last-login {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 2px;
+}
+
+.app-menu-btn {
+    background: none;
+    border: none;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: var(--transition);
+}
+
+.app-menu-btn:active {
+    background-color: rgba(0,0,0,0.05);
+}
+
+.menu-icon {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--text-dark);
+    position: relative;
+}
+
+.menu-icon::before,
+.menu-icon::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 2px;
+    background: var(--text-dark);
+    left: 0;
+}
+
+.menu-icon::before {
+    top: -6px;
+}
+
+.menu-icon::after {
+    top: 6px;
+}
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 16px;
+    flex: 1;
+}
+
+.app-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 12px;
+    border-radius: var(--card-radius);
+    color: white;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    aspect-ratio: 1/1;
+}
+
+.app-card:active {
+    transform: scale(0.98);
+}
+
+.app-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%);
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-icon img {
+    max-width: 100%;
+    max-height: 100%;
+    filter: brightness(0) invert(1);
+}
+
+.card-title {
+    font-size: 1.800rem;
+    font-weight: 500;
+    text-align: center;
+    margin: 0;
+    z-index: 1;
+}
+
+.card-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: white;
+    color: var(--text-dark);
+    font-size: 0.625rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+    z-index: 1;
+}
+
+.app-bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0;
+    background: white;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+    position: sticky;
+    bottom: 0;
+    z-index: 100;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-light);
+    padding: 8px;
+    font-size: 0.75rem;
+    transition: var(--transition);
+    flex: 1;
+}
+
+.nav-item.active {
+    color: var(--primary-color);
+}
+
+.nav-icon {
+    font-size: 1.25rem;
+    margin-bottom: 2px;
+}
+
+/* Card color classes */
+.card-salmon { background-color: #ef476f; }
+.card-teal { background-color: #06d6a0; }
+.card-indigo { background-color: #3a0ca3; }
+.card-amber { background-color: #ffd166; }
+.card-deep-purple { background-color: #7209b7; }
+.card-blue { background-color: #4361ee; }
+.card-green { background-color: #4cc9f0; }
+
+/* Tablet Styles */
+@media (min-width: 600px) {
+    .app-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding: 20px;
+    }
+    
+    .app-header {
+        padding: 20px;
+    }
+    
+    .user-greeting h1 {
+        font-size: 1.5rem;
+    }
+    
+    .card-title {
+        font-size: 1rem;
+    }
+}
+
+/* Desktop Styles */
+@media (min-width: 900px) {
+    .app-grid {
+        grid-template-columns: repeat(4, 1fr);
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .app-bottom-nav {
+        display: none;
+    }
+    
+    .app-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+}
+
+/* Large Desktop Styles */
+@media (min-width: 1200px) {
+    .app-grid {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+/* PWA-specific enhancements */
+@media (display-mode: standalone) {
+    .app-header {
+        padding-top: env(safe-area-inset-top);
+    }
+    
+    .app-bottom-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text-dark: #f8f9fa;
+        --text-light: #adb5bd;
+        --bg-light: #212529;
+    }
+    
+    .app-header, .app-bottom-nav {
+        background: #343a40;
+    }
+    
+    .app-card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+}
+</style>
+
+<script>
+// PWA enhancement: Register service worker
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(registration => {
+            console.log('ServiceWorker registration successful');
+        }).catch(err => {
+            console.log('ServiceWorker registration failed: ', err);
+        });
+    });
+}
+
+// Touch feedback for cards
+document.querySelectorAll('.app-card').forEach(card => {
+    card.addEventListener('touchstart', function() {
+        this.classList.add('active-touch');
+    });
+    
+    card.addEventListener('touchend', function() {
+        this.classList.remove('active-touch');
+    });
+});
+</script>

@@ -1,0 +1,48 @@
+<footer class="app-footer">
+    <div class="footer-nav">
+        <a href="<?php echo site_url(); ?>" class="nav-item <?php echo $this->uri->segment(1) == '' ? 'active' : ''; ?>">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="<?php echo site_url('sales'); ?>" class="nav-item <?php echo $this->uri->segment(1) == 'sales' ? 'active' : ''; ?>">
+            <i class="fas fa-cash-register"></i>
+            <span>Sales</span>
+        </a>
+        <a href="<?php echo site_url('items'); ?>" class="nav-item <?php echo $this->uri->segment(1) == 'items' ? 'active' : ''; ?>">
+            <i class="fas fa-boxes"></i>
+            <span>Inventory</span>
+        </a>
+        <a href="<?php echo site_url('reports'); ?>" class="nav-item <?php echo $this->uri->segment(1) == 'reports' ? 'active' : ''; ?>">
+            <i class="fas fa-chart-pie"></i>
+            <span>Reports</span>
+        </a>
+    </div>
+</footer>
+
+<script>
+// Mobile Menu Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const menuBtn = document.querySelector('.mobile-menu-btn');
+    const mobileMenu = document.querySelector('.mobile-menu');
+    
+    // Toggle mobile menu
+    menuBtn.addEventListener('click', function() {
+        mobileMenu.classList.toggle('show');
+    });
+    
+    // Close menu when clicking a link
+    document.querySelectorAll('.mobile-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.remove('show');
+        });
+    });
+    
+    // Close menu when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.mobile-menu') && !e.target.closest('.mobile-menu-btn')) {
+            mobileMenu.classList.remove('show');
+        }
+    });
+});
+</script>
+</body>

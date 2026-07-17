@@ -1,0 +1,87 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Allow direct access to files and directories if they exist
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Allow access to pwa_sales controller
+    RewriteRule ^pwa_sales/(.*)$ index.php?/$1 [L]
+    
+    # Redirect all other requests to public directory
+    RewriteCond %{REQUEST_URI} !^public/
+    RewriteCond %{REQUEST_URI} !^/pwa_sales/
+    RewriteCond %{REQUEST_URI} !^/.well-known/acme-challenge [NC]
+    RewriteRule "^(.*)$" "/azera/public/" [R=301,L]
+    
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+
+# disable directory browsing
+# For security reasons, Option all cannot be overridden.
+Options +SymLinksIfOwnerMatch -Indexes
+
+# prevent folder listing
+IndexIgnore *
+
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # Allow fonts from linearicons CDN and other required sources
+  Header always set Content-Security-Policy "font-src 'self' data: https:; default-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: https:;"
+</IfModule>
+
+# Apache 2.4
+<IfModule authz_core_module>
+  # secure htaccess file
+  <Files .htaccess>
+    Require all denied
+  </Files>
+
+  # prevent access to PHP error log
+  <Files error_log>
+    Require all denied
+  </Files>
+
+  # prevent access to LICENSE
+  <Files LICENSE>
+    Require all denied
+  </Files>
+
+  # prevent access to csv, txt and md files
+  <FilesMatch "\.(csv|txt|md|yml|json|lock)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+# Apache 2.2
+<IfModule !authz_core_module>
+  # secure htaccess file
+  <Files .htaccess>
+    Order allow,deny
+    Deny from all
+    Satisfy all
+  </Files>
+
+  # prevent access to PHP error log
+  <Files error_log>
+    Order allow,deny
+    Deny from all
+    Satisfy all
+  </Files>
+
+  # prevent access to LICENSE
+  <Files LICENSE>
+    Order allow,deny
+    Deny from all
+    Satisfy all
+  </Files>
+
+  # prevent access to csv, txt and md files
+  <FilesMatch "\.(csv|txt|md|yml|json|lock)$">
+    Order allow,deny
+    Deny from all
+    Satisfy all
+  </FilesMatch>
+</IfModule>

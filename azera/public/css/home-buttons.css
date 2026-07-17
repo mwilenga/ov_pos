@@ -1,0 +1,100 @@
+/**
+ * Home Button Styles
+ * Adapting PWA button style for core system homepage
+ */
+
+/* Button grid layout */
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); /* Exactly 5 columns */
+  gap: 20px;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Module button styling */
+.module-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-radius: 15px;
+  padding: 25px 10px;
+  text-align: center;
+  text-decoration: none;
+  color: #333333;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  min-height: 130px;
+}
+
+.module-button:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  text-decoration: none;
+  color: #000000;
+}
+
+.module-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Icon styling */
+.module-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 15px;
+  object-fit: contain;
+}
+
+/* Label styling */
+.module-label {
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 767px) {
+  .button-grid {
+    grid-template-columns: repeat(2, 1fr); /* Exactly 2 columns on mobile */
+    gap: 12px;
+    padding: 15px;
+    padding-bottom: 80px; /* Add padding for floating back button */
+  }
+  
+  .module-button {
+    padding: 20px 10px;
+    min-height: 120px;
+    border-radius: 12px;
+  }
+  
+  .module-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 10px;
+  }
+  
+  .module-label {
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .button-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+}
+
+/* Title styling */
+.home-title {
+  text-align: center;
+  margin: 20px 0;
+  color: #333;
+}

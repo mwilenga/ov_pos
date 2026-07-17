@@ -1,0 +1,6 @@
+{
+    "require": {
+        "codeigniter/framework": "3.1.*",
+        "vlucas/phpdotenv": "^5.5"
+    }
+}

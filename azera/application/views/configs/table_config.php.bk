@@ -1,0 +1,1151 @@
+<?php echo form_open('', array('id' => 'table_management_form', 'class' => 'form-horizontal')); ?>
+
+<!-- Floating Debug Panel Toggle Button -->
+<div id="debug-panel-toggle" style="position:fixed; bottom:20px; right:20px; z-index:9999; background:#d9534f; color:white; padding:10px; border-radius:5px; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.3);">
+  <span class="glyphicon glyphicon-wrench"></span> Debug Tools
+</div>
+
+<!-- Modal Debug Panel -->
+<div id="debug-panel" style="position:fixed; bottom:70px; right:20px; z-index:9998; width:80%; max-width:800px; background:#ffeeee; border:2px solid red; border-radius:5px; padding:10px; box-shadow:0 0 15px rgba(0,0,0,0.3); max-height:80%; overflow-y:auto; display:none;">
+  <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items:center;">
+    <h4 style="margin:0;">Debug Controls</h4>
+    <button type="button" class="close" id="close-debug-panel">&times;</button>
+  </div>
+  
+  <div class="alert alert-info">
+    <strong>Current Status:</strong> <span id="current-debug-status">Debug panel ready</span>
+  </div>
+  
+  <div style="margin-bottom:10px">
+    <button type="button" class="btn btn-info" onclick="checkModals();">Check Modal Existence</button>
+    <button type="button" class="btn btn-info" onclick="try { $('#location-modal').modal('show'); } catch(e) { logError(e); }">Direct Show Location Modal</button>
+    <button type="button" class="btn btn-info" onclick="try { $('#table-modal').modal('show'); } catch(e) { logError(e); }">Direct Show Table Modal</button>
+    <button type="button" class="btn btn-info" onclick="checkJavascriptErrors();">Check for JS Errors</button>
+  </div>
+  
+  <div style="margin-bottom:10px">
+    <button type="button" class="btn btn-warning" onclick="clearLogs();">Clear Logs</button>
+    <button type="button" class="btn btn-warning" onclick="testAddLocationButton();">Test Add Location Button</button>
+    <button type="button" class="btn btn-warning" onclick="testAddTableButton();">Test Add Table Button</button>
+    <button type="button" class="btn btn-warning" onclick="testDeleteFunctions();">Test Delete Functions</button>
+  </div>
+  
+  <div style="margin-bottom:10px">
+    <button type="button" class="btn btn-success" onclick="fixModalButtons();">Fix Add Buttons</button>
+    <button type="button" class="btn btn-success" onclick="reinitializeModals();">Reinitialize Modals</button>
+  </div>
+  
+  <div id="error-log" style="margin-top:10px; padding:5px; background:#fff; border:1px solid #f88; max-height:150px; overflow-y:auto;">JavaScript error log will appear here</div>
+  <div id="debug-output" style="margin-top:10px; padding:5px; background:#fff; border:1px solid #888; max-height:200px; overflow-y:auto;">Click buttons above to test</div>
+</div>
+
+<script>
+// Global error tracking
+var errorCount = 0;
+var debugEvents = [];
+
+// Set up global error handler
+window.addEventListener('error', function(event) {
+  logError({
+    message: event.message,
+    source: event.filename,
+    lineno: event.lineno,
+    colno: event.colno,
+    error: event.error
+  });
+  return false; // Let default handler run too
+});
+
+// Log any errors to our visible error log
+function logError(error) {
+  errorCount++;
+  var errorLog = document.getElementById('error-log');
+  var time = new Date().toLocaleTimeString();
+  
+  // Format the error nicely
+  var errorMessage = '';
+  if (typeof error === 'object') {
+    if (error.message) {
+      errorMessage = '<strong>Error ' + errorCount + ' (' + time + '):</strong> ' + error.message;
+    }
+    if (error.stack) {
+      errorMessage += '<br><pre style="font-size:11px;margin-top:5px;overflow-x:auto;">' + error.stack + '</pre>';
+    }
+    if (error.source) {
+      errorMessage += '<br>Source: ' + error.source + ' Line: ' + error.lineno;
+    }
+  } else {
+    errorMessage = '<strong>Error ' + errorCount + ' (' + time + '):</strong> ' + error;
+  }
+  
+  // Add to log
+  var entry = document.createElement('div');
+  entry.innerHTML = errorMessage + '<hr>';
+  errorLog.appendChild(entry);
+  errorLog.scrollTop = errorLog.scrollHeight; // Scroll to bottom
+  
+  // Also log to console
+  console.error('Error logged:', error);
+}
+
+// Track all debug events
+function logDebug(message) {
+  var time = new Date().toLocaleTimeString();
+  debugEvents.push({ time: time, message: message });
+  console.log('[DEBUG] ' + time + ': ' + message);
+  
+  // Update debug output
+  var debugOutput = document.getElementById('debug-output');
+  var entry = document.createElement('div');
+  entry.innerHTML = '<strong>' + time + ':</strong> ' + message + '<br>';
+  debugOutput.appendChild(entry);
+  debugOutput.scrollTop = debugOutput.scrollHeight; // Scroll to bottom
+}
+
+// Clear all logs
+function clearLogs() {
+  document.getElementById('error-log').innerHTML = 'JavaScript error log will appear here';
+  document.getElementById('debug-output').innerHTML = 'Debug log cleared at ' + new Date().toLocaleTimeString();
+  errorCount = 0;
+  debugEvents = [];
+  logDebug('Logs cleared');
+}
+
+function checkModals() {
+  logDebug('Checking modals...');
+  var output = '';
+  output += 'Location modal exists: ' + ($('#location-modal').length > 0) + '<br>';
+  output += 'Table modal exists: ' + ($('#table-modal').length > 0) + '<br>';
+  output += 'jQuery version: ' + (typeof jQuery !== 'undefined' ? jQuery.fn.jquery : 'not defined') + '<br>';
+  output += 'Bootstrap modal function exists: ' + (typeof jQuery !== 'undefined' && typeof jQuery.fn.modal !== 'undefined') + '<br>';
+  output += 'jQuery UI version: ' + (typeof $.ui !== 'undefined' ? $.ui.version : 'not defined') + '<br>';
+  output += 'Modal trigger buttons: ' + $('[data-toggle="modal"]').length + ' found<br>';
+  
+  var locationModalButton = $('[data-target="#location-modal"]');
+  output += 'Location modal button found: ' + (locationModalButton.length > 0) + '<br>';
+  if (locationModalButton.length > 0) {
+    output += '&nbsp;&nbsp;&nbsp;- Button HTML: <code>' + locationModalButton[0].outerHTML.replace(/</g, '&lt;') + '</code><br>';
+  }
+  
+  var tableModalButton = $('[data-target="#table-modal"]');
+  output += 'Table modal button found: ' + (tableModalButton.length > 0) + '<br>';
+  if (tableModalButton.length > 0) {
+    output += '&nbsp;&nbsp;&nbsp;- Button HTML: <code>' + tableModalButton[0].outerHTML.replace(/</g, '&lt;') + '</code><br>';
+  }
+  
+  logDebug(output);
+}
+
+function checkJavascriptErrors() {
+  logDebug('Checking JavaScript environment...');
+  var output = '';
+  output += 'Testing for bootbox: ' + (typeof bootbox !== 'undefined' ? 'Available' : 'NOT available') + '<br>';
+  output += 'Testing notify: ' + (typeof $.notify !== 'undefined' ? 'Available' : 'NOT available') + '<br>';
+  
+  // Try to run critical functions
+  try {
+    var testLocation = $('.location-card');
+    output += 'Location card selector: OK, found ' + testLocation.length + ' cards<br>';
+  } catch(e) {
+    output += 'Location card selector error: ' + e.message + '<br>';
+  }
+  
+  try {
+    var testTable = $('.table-card');
+    output += 'Table card selector: OK, found ' + testTable.length + ' cards<br>';
+  } catch(e) {
+    output += 'Table card selector error: ' + e.message + '<br>';
+  }
+  
+  // Check for inline scripts
+  output += 'Inline scripts found: ' + $('script').length + '<br>';
+  
+  // Check for defined functions
+  var definedFunctions = ['loadLocations', 'loadTables', 'updateTableCount'];
+  definedFunctions.forEach(function(funcName) {
+    try {
+      output += 'Function ' + funcName + ' is defined: ' + (typeof window[funcName] === 'function') + '<br>';
+    } catch(e) {
+      output += 'Error checking ' + funcName + ': ' + e.message + '<br>';
+    }
+  });
+  
+  // Check global variables
+  output += 'SITE_URL defined: ' + (typeof SITE_URL !== 'undefined') + '<br>';
+  output += 'LABELS defined: ' + (typeof LABELS !== 'undefined') + '<br>';
+  
+  logDebug(output);
+}
+
+// Test the Add Location button
+function testAddLocationButton() {
+  logDebug('Testing Add Location button...');
+  try {
+    var button = $('[data-target="#location-modal"]');
+    logDebug('Add Location button found: ' + (button.length > 0));
+    
+    if (button.length > 0) {
+      logDebug('Simulating click on Add Location button');
+      button.trigger('click');
+      
+      // Check if modal opened
+      setTimeout(function() {
+        var modalVisible = $('#location-modal').is(':visible');
+        logDebug('Location modal visible after click: ' + modalVisible);
+        
+        if (!modalVisible) {
+          logError('Location modal did not open after clicking the button');
+          // Try direct modal call
+          logDebug('Trying direct .modal("show") call...');
+          $('#location-modal').modal('show');
+        }
+      }, 500);
+    } else {
+      logError('Add Location button not found');
+    }
+  } catch(e) {
+    logError(e);
+  }
+}
+
+// Test the Add Table button
+function testAddTableButton() {
+  logDebug('Testing Add Table button...');
+  try {
+    var button = $('[data-target="#table-modal"]');
+    logDebug('Add Table button found: ' + (button.length > 0));
+    
+    if (button.length > 0) {
+      logDebug('Simulating click on Add Table button');
+      button.trigger('click');
+      
+      // Check if modal opened
+      setTimeout(function() {
+        var modalVisible = $('#table-modal').is(':visible');
+        logDebug('Table modal visible after click: ' + modalVisible);
+        
+        if (!modalVisible) {
+          logError('Table modal did not open after clicking the button');
+          // Check if a location is selected
+          var activeLocation = $('.location-card.active');
+          if (activeLocation.length === 0) {
+            logDebug('No location selected - this is expected to prevent modal from opening');
+          } else {
+            // Try direct modal call
+            logDebug('Location is selected, trying direct .modal("show") call...');
+            $('#table-modal').modal('show');
+          }
+        }
+      }, 500);
+    } else {
+      logError('Add Table button not found');
+    }
+  } catch(e) {
+    logError(e);
+  }
+}
+
+// Test delete functions
+function testDeleteFunctions() {
+  logDebug('Testing delete functions...');
+  
+  // Check if window.confirm is working
+  logDebug('Testing window.confirm...');
+  var oldConfirm = window.confirm;
+  var confirmCalled = false;
+  
+  // Temporarily override confirm
+  window.confirm = function(message) {
+    confirmCalled = true;
+    logDebug('window.confirm was called with message: ' + message);
+    window.confirm = oldConfirm; // Restore original function
+    return false; // Don't actually delete anything in test
+  };
+  
+  // Simulate a delete button click if one exists
+  var deleteLocationBtn = $('.delete-location').first();
+  var deleteTableBtn = $('.delete-table').first();
+  
+  if (deleteLocationBtn.length > 0) {
+    logDebug('Found delete location button, triggering click...');
+    deleteLocationBtn.trigger('click');
+  } else if (deleteTableBtn.length > 0) {
+    logDebug('Found delete table button, triggering click...');
+    deleteTableBtn.trigger('click');
+  } else {
+    logDebug('No delete buttons found to test');
+    window.confirm = oldConfirm; // Restore original function
+  }
+  
+  // Check results
+  setTimeout(function() {
+    logDebug('Confirm dialog called: ' + confirmCalled);
+    if (!confirmCalled) {
+      logError('window.confirm was not triggered by delete button click');
+      window.confirm = oldConfirm; // Restore just in case
+    }
+  }, 1000);
+}
+
+// Function to fix modal buttons if they're not working
+function fixModalButtons() {
+  logDebug('Fixing modal buttons...');
+  $('#current-debug-status').text('Fixing modal buttons...');
+  
+  try {
+    // Step 1: Find all modal buttons
+    var locationButton = $('[data-toggle="modal"][data-target="#location-modal"]');
+    var tableButton = $('[data-toggle="modal"][data-target="#table-modal"]');
+    
+    logDebug('Found location button: ' + locationButton.length + ', table button: ' + tableButton.length);
+    
+    // Step 2: Remove any existing event handlers
+    locationButton.off('click');
+    tableButton.off('click');
+    
+    // Step 3: Add new click handlers
+    locationButton.on('click', function(e) {
+      e.preventDefault();
+      logDebug('Location button clicked, showing modal manually');
+      try {
+        $('#location-modal').modal('show');
+        $('#current-debug-status').text('Location modal opened successfully');
+      } catch(err) {
+        logError('Error showing location modal: ' + err.message);
+        $('#current-debug-status').text('Error opening location modal');
+      }
+    });
+    
+    tableButton.on('click', function(e) {
+      e.preventDefault();
+      logDebug('Table button clicked');
+      
+      // Check if a location is selected
+      if ($('.location-card.active').length === 0) {
+        logDebug('No location selected, showing alert');
+        alert(LABELS.select_location_first || 'Please select a location first');
+        $('#current-debug-status').text('Table modal blocked - no location selected');
+        return false;
+      }
+      
+      logDebug('Location is selected, showing table modal manually');
+      try {
+        $('#table-modal').modal('show');
+        $('#current-debug-status').text('Table modal opened successfully');
+      } catch(err) {
+        logError('Error showing table modal: ' + err.message);
+        $('#current-debug-status').text('Error opening table modal');
+      }
+    });
+    
+    logDebug('Modal button handlers replaced with direct triggers');
+    $('#current-debug-status').text('Modal buttons fixed with direct triggers');
+  } catch(e) {
+    logError('Error fixing modal buttons: ' + e.message);
+    $('#current-debug-status').text('Error fixing buttons: ' + e.message);
+  }
+}
+
+// Function to reinitialize modals
+function reinitializeModals() {
+  logDebug('Reinitializing Bootstrap modals...');
+  $('#current-debug-status').text('Reinitializing modals...');
+  
+  try {
+    // First destroy any existing modal data
+    $('#location-modal, #table-modal').each(function() {
+      try {
+        $(this).data('bs.modal', null);
+        logDebug('Reset modal data for ' + this.id);
+      } catch (e) {
+        logError('Error resetting modal data: ' + e.message);
+      }
+    });
+    
+    // Then re-initialize them
+    $('#location-modal').modal({show: false});
+    $('#table-modal').modal({show: false});
+    
+    // Add enhanced modal event debugging
+    $('#location-modal, #table-modal').each(function() {
+      var modalId = this.id;
+      $(this).on('show.bs.modal', function(e) {
+        logDebug(modalId + ' modal show event - Source: ' + (e.relatedTarget ? e.relatedTarget.outerHTML : 'none'));
+      });
+      $(this).on('shown.bs.modal', function() {
+        logDebug(modalId + ' modal shown event - Modal now visible');
+      });
+      $(this).on('hide.bs.modal', function() {
+        logDebug(modalId + ' modal hide event');
+      });
+      $(this).on('hidden.bs.modal', function() {
+        logDebug(modalId + ' modal hidden event');
+      });
+    });
+    
+    logDebug('Modal initialization completed successfully');
+    $('#current-debug-status').text('Modals reinitialized successfully');
+  } catch (e) {
+    logError('Modal initialization error: ' + e.message);
+    $('#current-debug-status').text('Error reinitializing modals: ' + e.message);
+  }
+}
+</script>
+
+<!-- Include card_layout.css -->
+<style>
+/* Card Styles for Table Management */
+.card {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.location-card.active {
+  background-color: #e8f0fe;
+  border-color: #5b9bd5;
+}
+
+.card:hover {
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.card-body {
+  padding: 15px;
+  position: relative;
+}
+
+.location-name, .table-name {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.table-count {
+  font-size: 12px;
+  color: #777;
+}
+
+.delete-location, .delete-table {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  cursor: pointer;
+}
+
+.edit-location, .edit-table {
+  position: absolute;
+  top: 15px;
+  right: 45px;
+  cursor: pointer;
+}
+
+/* Panel Headings */
+.panel-heading {
+  position: relative;
+  min-height: 50px;
+}
+
+.panel-heading .btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+}
+
+.panel-title {
+  padding-top: 5px;
+  display: inline-block;
+}
+
+#table-count {
+  margin-top: 15px;
+  font-style: italic;
+}
+
+/* Location section styling */
+#location-cards {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+/* Table section styling */
+#table-cards {
+  max-height: 450px;
+  overflow-y: auto;
+}
+
+#table-cards.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+</style>
+
+<div id="config_wrapper">
+  <div class="row">
+    <!-- Location Configuration Panel -->
+    <div class="col-md-4">
+      <div class="panel panel-default">
+        <div class="panel-heading clearfix">
+          <h3 class="panel-title pull-left"><?php echo $this->lang->line('config_table_locations'); ?></h3>
+          <div class="pull-right">
+            <!-- Standard Bootstrap approach for modals -->
+            <a href="#" data-toggle="modal" data-target="#location-modal" class="btn btn-primary">
+              <span class="glyphicon glyphicon-plus"></span> <?php echo $this->lang->line('common_add'); ?>
+            </a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="location-cards">
+            <!-- Location cards will be rendered here via AJAX -->
+            <!-- This is loaded by ajax_location_cards call -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tables Panel -->
+    <div class="col-md-8">
+      <div class="panel panel-default">
+        <div class="panel-heading clearfix">
+          <h3 class="panel-title location-title pull-left"><?php echo $this->lang->line('config_select_location'); ?></h3>
+          <div class="pull-right">
+            <!-- Standard Bootstrap approach for modals -->
+            <a href="#" data-toggle="modal" data-target="#table-modal" class="btn btn-primary">
+              <span class="glyphicon glyphicon-plus"></span> <?php echo $this->lang->line('common_add'); ?>
+            </a>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="table-cards">
+            <!-- Table cards will be rendered here via AJAX -->
+            <!-- This is loaded by ajax_table_cards call -->
+          </div>
+          <div class="text-muted" id="table-count"><?php echo $this->lang->line('config_total_tables'); ?></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Dinner Table Enable toggle -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="form-group form-group-sm">	
+        <?php echo form_label($this->lang->line('config_dinner_table_enable'), 'dinner_table_enable', array('class' => 'control-label col-xs-2')); ?>
+        <div class='col-xs-1'>
+          <?php echo form_checkbox(array(
+            'name' => 'dinner_table_enable',
+            'value' => 'dinner_table_enable',
+            'id' => 'dinner_table_enable',
+            'checked' => $this->config->item('dinner_table_enable')));?>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Submit button for saving configuration -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="form-group form-group-sm">
+        <div class="col-xs-offset-2 col-xs-10">
+          <button type="submit" id="submit" class="btn btn-primary btn-sm"><?php echo $this->lang->line('common_submit'); ?></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<?php echo form_close(); ?>
+
+<!-- Modals for adding/editing locations and tables -->
+<!-- Location Modal -->
+<div class="modal fade" id="location-modal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title"><?php echo $this->lang->line('config_add_edit_location'); ?></h4>
+      </div>
+      <div class="modal-body">
+        <form>
+          <input type="hidden" id="location-id">
+          <div class="form-group">
+            <label for="location-name"><?php echo $this->lang->line('config_table_location_name'); ?></label>
+            <input type="text" class="form-control" id="location-name">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal"><?php echo $this->lang->line('common_cancel'); ?></button>
+        <button type="button" class="btn btn-primary" id="save-location"><?php echo $this->lang->line('common_save'); ?></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Table Modal -->
+<div class="modal fade" id="table-modal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title"><?php echo $this->lang->line('config_add_edit_table'); ?></h4>
+      </div>
+      <div class="modal-body">
+        <form>
+          <input type="hidden" id="table-id">
+          <div class="form-group">
+            <label for="table-name"><?php echo $this->lang->line('config_dinner_table_name'); ?></label>
+            <input type="text" class="form-control" id="table-name">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal"><?php echo $this->lang->line('common_cancel'); ?></button>
+        <button type="button" class="btn btn-primary" id="save-table"><?php echo $this->lang->line('common_save'); ?></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+// DEBUG: Basic environment tests
+console.log('DEBUG: Script section executing');
+
+// Check if jQuery is loaded
+if (typeof jQuery !== 'undefined') {
+  console.log('DEBUG: jQuery is loaded, version: ' + jQuery.fn.jquery);
+} else {
+  console.log('DEBUG: jQuery is NOT loaded!');
+}
+
+// Check if Bootstrap modal is available
+if (typeof jQuery !== 'undefined' && typeof jQuery.fn.modal !== 'undefined') {
+  console.log('DEBUG: Bootstrap modal is available');
+} else {
+  console.log('DEBUG: Bootstrap modal is NOT available!');
+}
+
+// Function to show table modal with validation
+function showTableModal() {
+  if ($('.location-card.active').length === 0) {
+    alert('Please select a location first');
+    return false;
+  }
+  $('#table-id').val('');
+  $('#table-name').val('');
+  $('#table-modal').modal('show');
+  return false;
+}
+
+// Function to show location modal
+function showLocationModal() {
+  $('#location-id').val('');
+  $('#location-name').val('');
+  $('#location-modal').modal('show');
+  return false;
+}
+
+// Define language strings for use in JavaScript
+var LABELS = {
+  location_name_required: '<?php echo $this->lang->line('config_table_location_name_required'); ?>',
+  table_name_required: '<?php echo $this->lang->line('config_dinner_table_name_required'); ?>',
+  confirm_location_delete: '<?php echo $this->lang->line('config_confirm_table_location_delete'); ?>',
+  confirm_table_delete: '<?php echo $this->lang->line('config_confirm_dinner_table_delete'); ?>',
+  total_tables: '<?php echo $this->lang->line('config_total_tables'); ?>',
+  location_has_tables_warning: '<?php echo $this->lang->line('config_location_has_tables'); ?>',
+  select_location_first: '<?php echo $this->lang->line('config_select_location_first'); ?>',
+  select_location: '<?php echo $this->lang->line('config_select_location'); ?>',
+  error_saving: '<?php echo $this->lang->line('error_saving'); ?>'
+};
+var SITE_URL = '<?php echo site_url(); ?>';
+
+// Debug panel toggle functionality
+$('#debug-panel-toggle').on('click', function() {
+  $('#debug-panel').toggle();
+  logDebug('Debug panel toggled');
+});
+
+$('#close-debug-panel').on('click', function() {
+  $('#debug-panel').hide();
+});
+
+// Debug panel starts hidden, can be shown with toggle button
+$('#debug-panel').hide();
+
+$(document).ready(function() {
+  logDebug('Document ready - initializing modal handlers');
+  
+  // Update status on document ready
+  $('#current-debug-status').text('Page loaded, initializing components...');
+  
+  // Check if jQuery and Bootstrap are properly loaded
+  logDebug('jQuery version: ' + (typeof jQuery !== 'undefined' ? jQuery.fn.jquery : 'undefined'));
+  logDebug('Bootstrap modal available: ' + (typeof jQuery !== 'undefined' && typeof jQuery.fn.modal !== 'undefined'));
+  logDebug('Bootstrap version: ' + (typeof $.fn.modal.Constructor !== 'undefined' ? $.fn.modal.Constructor.VERSION : 'unknown'));
+  
+  // Log all modals on the page
+  var modalCount = $('.modal').length;
+  logDebug('Found ' + modalCount + ' modals on page');
+  $('.modal').each(function(i) {
+    logDebug('Modal #' + (i+1) + ' ID: ' + this.id + ', Classes: ' + $(this).attr('class'));
+  });
+  
+  // Clear location modal inputs when it's about to be shown
+  $('#location-modal').on('show.bs.modal', function (e) {
+    logDebug('Location modal show.bs.modal event triggered');
+    logDebug('Event source element: ' + (e.relatedTarget ? e.relatedTarget.outerHTML : 'none'));
+    $('#location-id').val('');
+    $('#location-name').val('');
+  });
+  
+  // Debug modal events
+  $('#location-modal').on('shown.bs.modal', function (e) {
+    logDebug('Location modal shown.bs.modal event - modal is now visible');
+  });
+  
+  $('#location-modal').on('hide.bs.modal', function (e) {
+    logDebug('Location modal hide.bs.modal event triggered');
+  });
+  
+  $('#location-modal').on('hidden.bs.modal', function (e) {
+    logDebug('Location modal hidden.bs.modal event - modal is now hidden');
+  });
+  
+  // Add validation for the table modal before it opens
+  $('#table-modal').on('show.bs.modal', function (e) {
+    logDebug('Table modal show.bs.modal event triggered');
+    logDebug('Event source element: ' + (e.relatedTarget ? e.relatedTarget.outerHTML : 'none'));
+    
+    if (!$('.location-card.active').length) {
+      logDebug('No location selected, preventing modal from opening');
+      alert('<?php echo $this->lang->line("config_select_location_first"); ?>');
+      // Log the alert was shown
+      logDebug('Alert displayed: "<?php echo $this->lang->line("config_select_location_first"); ?>"');
+      // Prevent the modal from being shown
+      return false;
+    }
+    
+    // Clear inputs
+    $('#table-id').val('');
+    $('#table-name').val('');
+    logDebug('Table modal validation passed, modal will open');
+  });
+  
+  // Handlers removed - using data-toggle attributes instead
+  
+  // Debug table modal events too
+  $('#table-modal').on('shown.bs.modal', function (e) {
+    logDebug('Table modal shown.bs.modal event - modal is now visible');
+    $(this).find('input:first').focus();
+    logDebug('Input focused in table modal');  
+  });
+  
+  $('#table-modal').on('hide.bs.modal', function (e) {
+    logDebug('Table modal hide.bs.modal event triggered');
+  });
+  
+  $('#table-modal').on('hidden.bs.modal', function (e) {
+    logDebug('Table modal hidden.bs.modal event - modal is now hidden');
+  });
+  
+  // Add initialization code for modals with Enter key support
+  $('#location-modal, #table-modal').on('shown.bs.modal', function() {
+    $(this).find('input:first').focus();
+    logDebug('Modal shown and input focused - ' + this.id);
+  });
+  
+  // Add Enter key support for modal inputs
+  $('#location-name').keypress(function(e) {
+    if(e.which === 13) { // Enter key
+      $('#save-location').click();
+    }
+  });
+  
+  $('#table-name').keypress(function(e) {
+    if(e.which === 13) { // Enter key
+      $('#save-table').click();
+    }
+  });
+  
+  // Debugging buttons
+  $('#check-modals').click(function() {
+    checkModalsExist();
+  });
+  
+  // Add direct debug monitoring for Add buttons
+  $(document).on('click', '[data-toggle="modal"][data-target="#location-modal"], #location-add', function(e) {
+    logDebug('Add Location button clicked - Element: ' + this.outerHTML);
+    logDebug('Data attributes: toggle=' + $(this).attr('data-toggle') + ', target=' + $(this).attr('data-target'));
+    
+    // Check if modal exists
+    var modalExists = $('#' + $(this).attr('data-target').replace('#', '')).length > 0;
+    logDebug('Target modal exists: ' + modalExists);
+    
+    // Let's try to open the modal programmatically as well
+    try {
+      setTimeout(function() {
+        logDebug('Attempting to open location modal programmatically');
+        $('#location-modal').modal('show');
+      }, 500);
+    } catch(e) {
+      logError('Error opening modal programmatically: ' + e.message);
+    }
+  });
+  
+  $(document).on('click', '[data-toggle="modal"][data-target="#table-modal"], #table-add', function(e) {
+    logDebug('Add Table button clicked - Element: ' + this.outerHTML);
+    logDebug('Data attributes: toggle=' + $(this).attr('data-toggle') + ', target=' + $(this).attr('data-target'));
+    
+    // Check if any location is selected
+    var activeLocation = $('.location-card.active').length;
+    logDebug('Active location found: ' + (activeLocation > 0 ? 'Yes' : 'No'));
+    
+    if (activeLocation === 0) {
+      logDebug('No location selected, showing alert');
+      // Don't show the alert here, just log it
+    }
+  });
+  
+  // Setup save handlers for modals
+  $('#save-location').click(function() {
+    console.log('Save location button clicked');
+    var locationName = $('#location-name').val();
+    var locationId = $('#location-id').val();
+    
+    if (!locationName) {
+      alert(LABELS.location_name_required || 'Location name is required');
+      return;
+    }
+    
+    var data = {
+      location_name: locationName
+    };
+    
+    if (locationId) {
+      data.location_id = locationId;
+    }
+    
+    $.post(SITE_URL + '/config/save_location', data, function(result) {
+      console.log('Save location response:', result);
+      if (result.success) {
+        $('#location-modal').modal('hide');
+        loadLocations();
+        $.notify({ message: result.message }, { type: 'success' });
+      } else {
+        $.notify({ message: result.message }, { type: 'danger' });
+      }
+    }, 'json')
+    .fail(function(jqXHR, textStatus, errorThrown) {
+      console.error('Save location failed:', textStatus, errorThrown);
+      $.notify({ message: 'Error saving location: ' + textStatus }, { type: 'danger' });
+    });
+  });
+  
+  $('#save-table').click(function() {
+    console.log('Save table button clicked');
+    var tableName = $('#table-name').val();
+    var tableId = $('#table-id').val();
+    var locationId = $('.location-card.active').data('location-id');
+    
+    if (!tableName) {
+      alert(LABELS.table_name_required || 'Table name is required');
+      return;
+    }
+    
+    var data = {
+      table_name: tableName,
+      location_id: locationId
+    };
+    
+    if (tableId) {
+      data.table_id = tableId;
+    }
+    
+    $.post(SITE_URL + '/config/save_table', data, function(result) {
+      console.log('Save table response:', result);
+      if (result.success) {
+        $('#table-modal').modal('hide');
+        loadTables(locationId);
+        $.notify({ message: result.message }, { type: 'success' });
+      } else {
+        $.notify({ message: result.message }, { type: 'danger' });
+      }
+    }, 'json')
+    .fail(function(jqXHR, textStatus, errorThrown) {
+      console.error('Save table failed:', textStatus, errorThrown);
+      $.notify({ message: 'Error saving table: ' + textStatus }, { type: 'danger' });
+    });
+  });
+
+  // Initialize dinner table enable/disable toggle
+  var enable_disable_dinner_table_enable = (function() {
+    var dinner_table_enable = $("#dinner_table_enable").is(":checked");
+    $("#add-new-table").prop("disabled", !dinner_table_enable);
+    if(!dinner_table_enable) {
+      $("#table-cards").addClass("disabled");
+    } else {
+      $("#table-cards").removeClass("disabled");
+    }
+    return arguments.callee;
+  })();
+
+  $("#dinner_table_enable").change(enable_disable_dinner_table_enable);
+  
+  // Make sure buttons don't trigger parent card click when inside the card
+  $(document).on('click', '.edit-location, .delete-location, .edit-table, .delete-table', function(e) {
+    e.stopPropagation();
+  });
+
+  // Set up AJAX debugging
+  $(document).ajaxSend(function(event, jqXHR, settings) {
+    logDebug('AJAX request started: ' + settings.url);
+    logDebug('AJAX data: ' + settings.data);
+  });
+
+  $(document).ajaxSuccess(function(event, jqXHR, settings) {
+    logDebug('AJAX request successful: ' + settings.url);
+    try {
+      var response = jqXHR.responseJSON || JSON.parse(jqXHR.responseText);
+      logDebug('AJAX response: ' + JSON.stringify(response).substring(0, 200) + (JSON.stringify(response).length > 200 ? '...' : ''));
+    } catch (e) {
+      logDebug('AJAX response is not JSON: ' + jqXHR.responseText.substring(0, 100) + (jqXHR.responseText.length > 100 ? '...' : ''));
+    }
+  });
+
+  $(document).ajaxError(function(event, jqXHR, settings, error) {
+    logError('AJAX request failed: ' + settings.url);
+    logError('Error: ' + error + ', Status: ' + jqXHR.status);
+    try {
+      logError('Response: ' + JSON.stringify(jqXHR.responseJSON || JSON.parse(jqXHR.responseText)));
+    } catch (e) {
+      logError('Response text: ' + jqXHR.responseText);
+    }
+  });
+  
+  // Force re-initialize modals to ensure they work properly
+  logDebug('Force initializing Bootstrap modals...');
+  try {
+    // First destroy any existing modal data
+    $('#location-modal, #table-modal').each(function() {
+      try {
+        $(this).data('bs.modal', null);
+        logDebug('Reset modal data for ' + this.id);
+      } catch (e) {
+        logError('Error resetting modal data: ' + e.message);
+      }
+    });
+    
+    // Then re-initialize them
+    $('#location-modal, #table-modal').modal({show: false});
+    logDebug('Modal initialization completed');
+  } catch (e) {
+    logError('Modal initialization error: ' + e.message);
+  }
+  
+  // Load all locations initially
+  logDebug('Starting initial location load...');
+  loadLocations();
+  
+  // Enable submit by pressing Enter in modal inputs
+  $('#location-name').keypress(function(e) {
+    if(e.which == 13) {
+      $('#save-location').click();
+    }
+  });
+  
+  $('#table-name').keypress(function(e) {
+    if(e.which == 13) {
+      $('#save-table').click();
+    }
+  });
+  
+  // Location card click handler
+  $(document).on('click', '.location-card', function() {
+    $('.location-card').removeClass('active');
+    $(this).addClass('active');
+    var locationId = $(this).data('location-id');
+    loadTables(locationId);
+    $('.location-title').text($(this).find('.location-name').text());
+  });
+  
+  // Delete location handler
+  $(document).on('click', '.delete-location', function(e) {
+    e.stopPropagation();
+    var locationId = $(this).closest('.location-card').data('location-id');
+    var locationCard = $(this).closest('.location-card');
+    
+    console.log('Delete location clicked, location ID:', locationId);
+    
+    // First check if this location has tables
+    $.get(SITE_URL + '/config/check_location_has_tables/' + locationId, function(data) {
+      console.log('Location check response:', data);
+      if (data.has_tables) {
+        // Show warning
+        alert(LABELS.location_has_tables_warning);
+      } else {
+        // Confirm deletion
+        if (confirm(LABELS.confirm_location_delete)) {
+          // confirm handled above
+            $.post(SITE_URL + '/config/delete_location', {
+              location_id: locationId
+            }, function(result) {
+              console.log('Delete location response:', result);
+              if (result.success) {
+                locationCard.remove();
+                // Reset tables if this was the active location
+                if (locationCard.hasClass('active')) {
+                  $('#table-cards').empty();
+                  $('.location-title').text(LABELS.select_location);
+                }
+                $.notify({ message: result.message }, { type: 'success' });
+              } else {
+                $.notify({ message: result.message }, { type: 'danger' });
+              }
+            }, 'json')
+            .fail(function(jqXHR, textStatus, errorThrown) {
+              console.error('Delete location failed:', textStatus, errorThrown);
+              $.notify({ message: 'Error deleting location: ' + textStatus }, { type: 'danger' });
+            });
+          }
+        });
+      }
+    }, 'json')
+    .fail(function(jqXHR, textStatus, errorThrown) {
+      console.error('Check location failed:', textStatus, errorThrown);
+      $.notify({ message: 'Error checking location: ' + textStatus }, { type: 'danger' });
+    });
+  });
+
+  // Delete table handler
+  $(document).on('click', '.delete-table', function(e) {
+    e.stopPropagation();
+    var tableId = $(this).closest('.table-card').data('table-id');
+    var tableCard = $(this).closest('.table-card');
+    
+    console.log('Delete table clicked, table ID:', tableId);
+    
+    if (confirm(LABELS.confirm_table_delete)) {
+        $.post(SITE_URL + '/config/delete_table', {
+          table_id: tableId
+        }, function(result) {
+          console.log('Delete table response:', result);
+          if (result.success) {
+            tableCard.remove();
+            updateTableCount();
+            $.notify({ message: result.message }, { type: 'success' });
+          } else {
+            $.notify({ message: result.message }, { type: 'danger' });
+          }
+        }, 'json')
+        .fail(function(jqXHR, textStatus, errorThrown) {
+          console.error('Delete table failed:', textStatus, errorThrown);
+          $.notify({ message: 'Error deleting table: ' + textStatus }, { type: 'danger' });
+        });
+      }
+    });
+  });
+  
+  // Edit location handler
+  $(document).on('click', '.edit-location', function(e) {
+    e.stopPropagation();
+    var locationId = $(this).closest('.location-card').data('location-id');
+    var locationName = $(this).closest('.location-card').find('.location-name').text();
+    
+    $('#location-id').val(locationId);
+    $('#location-name').val(locationName);
+    $('#location-modal').modal('show');
+  });
+  
+  // Edit table handler
+  $(document).on('click', '.edit-table', function(e) {
+    e.stopPropagation();
+    var tableId = $(this).closest('.table-card').data('table-id');
+    var tableName = $(this).closest('.table-card').find('.table-name').text();
+    
+    $('#table-id').val(tableId);
+    $('#table-name').val(tableName);
+    $('#table-modal').modal('show');
+  });
+  
+  // Save location handler
+  $('#save-location').click(function() {
+    var locationId = $('#location-id').val();
+    var locationName = $('#location-name').val();
+    
+    if (!locationName) {
+      $.notify({ message: LABELS.location_name_required }, { type: 'danger' });
+      return;
+    }
+    
+    var data = {
+      location_name: locationName
+    };
+    
+    if (locationId) {
+      data.location_id = locationId;
+    }
+    
+    $.post(SITE_URL + '/config/save_location', data, function(result) {
+      if (result.success) {
+        $('#location-modal').modal('hide');
+        loadLocations();
+        $.notify({ message: result.message }, { type: 'success' });
+      } else {
+        $.notify({ message: result.message }, { type: 'danger' });
+      }
+    }, 'json');
+  });
+  
+  // Save table handler
+  $('#save-table').click(function() {
+    var tableId = $('#table-id').val();
+    var tableName = $('#table-name').val();
+    var locationId = $('.location-card.active').data('location-id');
+    
+    if (!tableName) {
+      $.notify({ message: LABELS.table_name_required }, { type: 'danger' });
+      return;
+    }
+    
+    var data = {
+      table_name: tableName,
+      location_id: locationId
+    };
+    
+    if (tableId) {
+      data.table_id = tableId;
+    }
+    
+    $.post(SITE_URL + '/config/save_table', data, function(result) {
+      if (result.success) {
+        $('#table-modal').modal('hide');
+        loadTables(locationId);
+        $.notify({ message: result.message }, { type: 'success' });
+      } else {
+        $.notify({ message: result.message }, { type: 'danger' });
+      }
+    }, 'json');
+  });
+  
+  // Helper functions
+  function loadLocations() {
+    $.get(SITE_URL + '/config/ajax_location_cards', function(html) {
+      $('#location-cards').html(html);
+    });
+  }
+  
+  function loadTables(locationId) {
+    $.get(SITE_URL + '/config/ajax_table_cards/' + locationId, function(html) {
+      $('#table-cards').html(html);
+      updateTableCount();
+    });
+  }
+  
+  function updateTableCount() {
+    var count = $('.table-card').length;
+    $('#table-count').text(LABELS.total_tables + ' ' + count);
+  }
+});
+</script>

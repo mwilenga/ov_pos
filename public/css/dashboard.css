@@ -1,0 +1,763 @@
+/**
+ * Dashboard Styles
+ * These styles are specific to the dashboard view
+ */
+
+/* Dashboard Container */
+.dashboard-container {
+    padding: 15px;
+    margin-bottom: 30px;
+}
+
+/* Dashboard Header */
+.dashboard-header {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.dashboard-selector {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.dashboard-selector label {
+    margin-right: 10px;
+    margin-bottom: 0;
+}
+
+.dashboard-selector select {
+    width: auto;
+    display: inline-block;
+}
+
+/* Dashboard Content */
+.dashboard-content {
+    margin-top: 20px;
+}
+
+/* Dashboard Widgets */
+.dashboard-widgets {
+    display: flex;
+    flex-wrap: wrap;
+    margin: -10px;
+}
+
+.widget {
+    background-color: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+    margin: 10px;
+    overflow: hidden;
+}
+
+.widget-small {
+    flex: 0 0 calc(33.333% - 20px);
+}
+
+.widget-medium {
+    flex: 0 0 calc(50% - 20px);
+}
+
+.widget-large {
+    flex: 0 0 calc(100% - 20px);
+}
+
+.widget-header {
+    background-color: #f5f5f5;
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.widget-header h4 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.widget-content {
+    padding: 15px;
+}
+
+/* Stats */
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #777;
+}
+
+/* Summary metric cards styling */
+.summary-cards {
+    margin-bottom: 25px;
+}
+
+.metric-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    min-height: 120px;
+    transition: all 0.2s ease;
+}
+
+.metric-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.metric-title {
+    color: #555;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.metric-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.metric-change {
+    font-size: 12px;
+    color: #777;
+}
+
+.metric-change .positive {
+    color: #28a745;
+}
+
+.metric-change .negative {
+    color: #dc3545;
+}
+
+.metric-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+/* Badge for out-of-stock items in the low inventory widget */
+.out-of-stock-badge {
+    background-color: #dc3545; /* A shade of red */
+    color: #fff;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 20px; /* Rounded pill shape */
+}
+
+/* Inventory filters */
+.inventory-filters {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -22px;
+}
+
+.inventory-filter {
+    padding: 3px 12px;
+    font-size: 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-left: 5px;
+    transition: all 0.2s ease;
+}
+
+.inventory-filter.out-stock {
+    background-color: #dc3545;
+    color: white;
+}
+
+.inventory-filter.low-stock {
+    background-color: #e9f5ff;
+    color: #2c7be5;
+}
+
+.inventory-filter.active {
+    opacity: 1;
+    font-weight: 500;
+}
+
+.inventory-filter:not(.active) {
+    opacity: 0.7;
+}
+
+/* Pagination controls for Low Inventory widget */
+.pagination-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    /* border-top: 1px solid #f0f0f0; */
+    margin-top: 10px;
+}
+
+.pagination-prev,
+.pagination-next {
+    cursor: pointer;
+    color: #337ab7;
+    padding: 2px 8px;
+    border-radius: 3px;
+}
+
+.pagination-prev:hover,
+.pagination-next:hover {
+    background-color: #f5f5f5;
+}
+
+.pagination-info {
+    font-size: 12px;
+    color: #777;
+}
+
+.pagination-prev.disabled,
+.pagination-next.disabled {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.sales-icon {
+    background-color: #fd7e14;
+}
+
+.profit-icon {
+    background-color: #007bff;
+}
+
+.transactions-icon {
+    background-color: #6f42c1;
+}
+
+.items-icon {
+    background-color: #20c997;
+}
+
+/* View Toggle */
+.view-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    background-color: #337ab7;
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.view-toggle:hover {
+    background-color: #23527c;
+    transform: scale(1.1);
+}
+
+.view-toggle i {
+    font-size: 24px;
+}
+
+/* Payables widget styling */
+.payables-container {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.payables-body {
+    padding: 15px 20px;
+    flex-grow: 1;
+}
+
+.payables-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px 0;
+}
+
+.payables-content h5 {
+    color: #555;
+    font-size: 14px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+.payables-amount {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+}
+
+/* Receivables widget styling - matching payables widget */
+.receivables-container {
+    background-color: #94f188;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.receivables-body {
+    padding: 15px 20px;
+    flex-grow: 1;
+}
+
+.receivables-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px 0;
+}
+
+.receivables-content h5 {
+    color: #555;
+    font-size: 14px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+.receivables-amount {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+}
+
+.small-link {
+    font-size: 12px;
+    color: #007bff;
+    text-decoration: none;
+}
+
+.small-link:hover {
+    text-decoration: underline;
+}
+
+/* Chart Container Styles */
+.chart-container {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.chart-header {
+    padding: 15px 20px;
+    /* border-bottom: 1px solid #f0f0f0; */
+}
+
+.chart-header h4 {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+}
+
+.chart-body {
+    padding: 20px;
+    position: relative;
+    min-height: 300px;
+}
+
+#profit-loss-chart {
+    width: 100%;
+    height: 300px;
+}
+
+.chart-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+.chart-no-data {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    color: #777;
+    font-style: italic;
+}
+
+.spin {
+    animation: spin 1.5s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.equal-height-row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.equal-height-row > [class*='col-'] {
+    display: flex;
+    flex-direction: column;
+}
+
+.equal-height-row .chart-container,
+.equal-height-row .quick-links-container {
+    flex-grow: 1;
+}
+
+/* Quick Links / Best Sellers Widget */
+.quick-links-container {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    height: 100%;
+    margin-bottom: 25px;
+}
+
+.quick-links-header h4 {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+    /* border-bottom: 1px solid #f0f0f0; */
+}
+
+.quick-links-body h5 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+/* Table-like layout for best sellers */
+.top-selling-table {
+    display: flex;
+    flex-direction: column;
+}
+
+.top-selling-header, .top-selling-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.top-selling-header {
+    font-weight: 600;
+    color: #888;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.top-selling-row {
+    font-size: 12px;
+}
+
+.rank-col {
+    flex: 0 0 40px;
+    color: #888;
+}
+
+.product-col {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.qty-col {
+    flex: 0 0 80px;
+    text-align: center;
+}
+
+.sales-col {
+    flex: 0 0 100px;
+    text-align: right;
+    font-weight: 600;
+}
+
+.top-selling-row .badge {
+    border-radius: 12px; /* Softer, pill-shaped badges */
+}
+
+.no-data-row {
+    padding: 20px;
+    text-align: center;
+    color: #888;
+}
+
+#top-selling-list .list-group-item:first-child {
+    border-top: none;
+}
+
+#top-selling-list .list-group-item:last-child {
+    border-bottom: none;
+}
+
+.quantity-badge, .total-sales-badge {
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.quantity-badge {
+    background-color: #337ab7; /* Blue */
+    margin-right: 8px;
+}
+
+.total-sales-badge {
+    background-color: #5cb85c; /* Green */
+}
+
+/* Responsive adjustments for mobile screens only */
+@media (max-width: 767px) {
+    /* Container adjustments */
+    .dashboard-container {
+        padding: 10px;
+        margin-bottom: 60px; /* Space for floating button if any */
+    }
+    
+    /* All widgets stack to full width on mobile */
+    .widget-small, .widget-medium, .widget-large {
+        flex: 0 0 100%;
+        margin: 10px 0;
+    }
+    
+    .dashboard-widgets {
+        margin: 0;
+    }
+    
+    /* Metric cards optimized for mobile */
+    .metric-card {
+        padding: 15px;
+        min-height: 100px;
+        margin-bottom: 15px;
+    }
+    
+    .metric-value {
+        font-size: 20px;
+    }
+    
+    .metric-title {
+        font-size: 13px;
+    }
+    
+    .metric-icon {
+        width: 32px;
+        height: 32px;
+        top: 15px;
+        right: 15px;
+    }
+    
+    /* Chart adjustments */
+    .chart-container {
+        margin-bottom: 15px;
+    }
+    
+    .chart-body {
+        padding: 15px;
+        min-height: 250px;
+    }
+    
+    #profit-loss-chart {
+        height: 250px;
+    }
+    
+    .chart-header {
+        padding: 12px 15px;
+    }
+    
+    .chart-header h4 {
+        font-size: 15px;
+    }
+    
+    /* Payables and Receivables cards */
+    .payables-body, .receivables-body {
+        padding: 12px 15px;
+    }
+    
+    .payables-content, .receivables-content {
+        padding: 15px 0;
+    }
+    
+    .payables-amount, .receivables-amount {
+        font-size: 24px;
+    }
+    
+    /* Quick links container */
+    .quick-links-container {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .quick-links-header h4 {
+        font-size: 15px;
+    }
+    
+    /* Best sellers table optimizations */
+    .top-selling-header, .top-selling-row {
+        padding: 10px 8px;
+        font-size: 11px;
+    }
+    
+    .rank-col {
+        flex: 0 0 30px;
+    }
+    
+    .product-col {
+        flex: 1 1 auto;
+        font-size: 12px;
+    }
+    
+    .qty-col {
+        flex: 0 0 60px;
+        font-size: 11px;
+    }
+    
+    .sales-col {
+        flex: 0 0 80px;
+        font-size: 12px;
+    }
+    
+    /* Dashboard header */
+    .dashboard-header {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+    }
+    
+    /* Dashboard controls - stack vertically on mobile */
+    .dashboard-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .dashboard-controls .text-center {
+        text-align: center !important;
+    }
+    
+    .dashboard-controls .pull-right {
+        float: none !important;
+        margin-top: 0 !important;
+        text-align: center;
+    }
+    
+    .dashboard-controls #daterangepicker,
+    .dashboard-controls #dashboard-select {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block !important;
+        margin: 0 auto;
+    }
+    
+    .dashboard-selector {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: 10px;
+    }
+    
+    .dashboard-selector label {
+        margin-bottom: 8px;
+    }
+    
+    .dashboard-selector select {
+        width: 100%;
+    }
+    
+    /* Inventory filters - stack on mobile */
+    .inventory-filters {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        margin-top: 10px;
+    }
+    
+    .inventory-filter {
+        margin: 4px;
+        font-size: 11px;
+        padding: 4px 10px;
+    }
+    
+    /* Pagination controls */
+    .pagination-controls {
+        padding: 8px 10px;
+    }
+    
+    .pagination-info {
+        font-size: 11px;
+    }
+    
+    /* Equal height rows - allow stacking on mobile */
+    .equal-height-row {
+        flex-direction: column;
+    }
+    
+    .equal-height-row > [class*='col-'] {
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    /* View toggle button repositioning */
+    .view-toggle {
+        bottom: 15px;
+        right: 15px;
+        width: 45px;
+        height: 45px;
+    }
+    
+    .view-toggle i {
+        font-size: 20px;
+    }
+}
+
+/* Tablet adjustments (768px - 991px) */
+@media (min-width: 768px) and (max-width: 991px) {
+    .widget-small {
+        flex: 0 0 calc(50% - 20px);
+    }
+    
+    .widget-medium {
+        flex: 0 0 calc(100% - 20px);
+    }
+    
+    .dashboard-selector {
+        margin-top: 15px;
+    }
+}
+
+/* Placeholder styles */
+.dashboard-placeholder {
+    padding: 40px;
+    background-color: #f9f9f9;
+    border-radius: 4px;
+    border: 1px dashed #ddd;
+}

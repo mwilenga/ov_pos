@@ -1,0 +1,17 @@
+/* 
+ * Bootswatch Theme Override CSS
+ * This file prevents Bootswatch themes from loading Google Fonts 
+ * by overriding the @import rules
+ */
+
+/* Override Lato font imports */
+@import url("") !important; /* This effectively nullifies the Google Font imports */
+
+/* Ensure proper font stack is used */
+body {
+    font-family: 'Lato', 'Open Sans', 'Arial', sans-serif !important;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: 'Lato', 'Open Sans', 'Arial', sans-serif !important;
+}

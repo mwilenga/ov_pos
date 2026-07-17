@@ -1,0 +1,125 @@
+RewriteEngine On
+
+# To redirect a subdomain to a subdir because of https not supporting wildcards
+# replace values between <> with your ones
+# RewriteCond %{HTTP_HOST} ^<OSPOS subdomain>\.<my web domain>\.com$ [OR]
+# RewriteCond %{HTTP_HOST} ^www\.<OSPOS subdomain>\.<my web domain>\.com$
+# RewriteRule ^/?$ "https\:\/\/www\.<my web domain>\.com\/<OSPOS path>" [R=301,L]
+
+# To rewrite "domain.com -> www.domain.com" uncomment the following lines.
+# RewriteCond %{HTTPS} !=on
+# RewriteCond %{HTTP_HOST} !^www\..+$ [NC]
+# RewriteCond %{HTTP_HOST} (.+)$ [NC]
+# RewriteRule ^(.*)$ http://www.%1/$1 [R=301,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+# if in web root
+RewriteRule ^(.*)$ index.php?/$1 [L]
+
+# if in subdir comment above line, uncomment below one and replace <OSPOS path> with your path
+# RewriteRule ^(.*)$ /<OSPOS path>/public/index.php?/$1 [L]
+
+# disable directory browsing
+# For security reasons, Option all cannot be overridden.
+#Options All -Indexes
+Options +ExecCGI +Includes +IncludesNOEXEC +SymLinksIfOwnerMatch -Indexes
+
+<IfModule mod_headers.c>
+  # Set content type for manifest.json
+  <FilesMatch "manifest\.json$">
+    Header set Content-Type "application/manifest+json"
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  
+  # Set content type for service worker
+  <FilesMatch "service-worker\.js$">
+    Header set Service-Worker-Allowed: /
+  </FilesMatch>
+  
+  # Security headers
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-XSS-Protection "1; mode=block"
+  
+  # Content Security Policy
+  Header set Content-Security-Policy "default-src 'self' https:; \
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com https://www.gstatic.com; \
+    style-src 'self' 'unsafe-inline'; \
+    font-src 'self'; \
+    img-src 'self' data: https:; \
+    connect-src 'self' https:; \
+    object-src 'none'; \
+    manifest-src 'self'; \
+    worker-src 'self' blob:; \
+    form-action 'self'"
+</Ifmodule>
+
+# prevent folder listing
+IndexIgnore *
+
+# Apache 2.4
+<IfModule authz_core_module>
+  # secure htaccess file
+  <Files .htaccess>
+    Require all denied
+  </Files>
+  # prevent access to PHP error log
+  <Files error_log>
+    Require all denied
+  </Files>
+  
+  # Allow access to PWA files
+  <FilesMatch "\.(json|js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$">
+    Require all granted
+  </FilesMatch>
+  
+  # Explicitly allow manifest.json
+  <Files "manifest.json">
+    Require all granted
+  </Files>
+</IfModule>
+
+# Apache 2.2
+<IfModule !authz_core_module>
+  # secure htaccess file
+  <Files .htaccess>
+    Order allow,deny
+    Deny from all
+    Satisfy all
+  </Files>
+  # prevent access to PHP error log
+  <Files error_log>
+    Order allow,deny
+    Deny from all
+    Satisfy all
+  </Files>
+  
+  # Allow access to PWA files
+  <FilesMatch "\.(json|js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$">
+    Order allow,deny
+    Allow from all
+    Satisfy any
+  </FilesMatch>
+  
+  # Explicitly allow manifest.json
+  <Files "manifest.json">
+    Order allow,deny
+    Allow from all
+    Satisfy any
+  </Files>
+</IfModule>
+
+<IfModule mod_expires.c>
+  <FilesMatch "\.(jpe?g|png|gif|js|css|woff|woff2|ttf|eot|svg|ico|json)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 1 week"
+  </FilesMatch>
+  
+  # Don't cache HTML files
+  <FilesMatch "\.(html|htm)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 0 seconds"
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+  </FilesMatch>
+</IfModule>

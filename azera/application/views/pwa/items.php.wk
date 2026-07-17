@@ -1,0 +1,376 @@
+<?php $this->load->view("pwa/partial/header"); ?>
+<div class="pwa-container">
+    <div class="items-header">
+        <div class="search-filter">
+            <input type="text" placeholder="Search items..." class="search-input" id="search-items">
+            <!-- Add this new categories container -->
+            <!-- Then in your categories badges section -->
+            <div class="categories-container">
+                <div class="categories-scroll">
+                    <?php foreach ($categories as $category_id => $category_name): ?>
+                        <span class="category-badge <?= ($category_id === '') ? 'active' : '' ?>" 
+                            data-category="<?= htmlspecialchars($category_id) ?>">
+                            <?= htmlspecialchars($category_name) ?>
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="filter-row">
+                <span class="stock-filter in-stock">In Stock</span>
+                <span class="stock-filter low-stock">Low Stock</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="items-list" id="items-container">
+    <?php foreach($items as $item): ?>
+    <div class="item-card" data-item-id="<?= $item->item_id ?>" data-category="<?= $item->category ?>">
+        <div class="item-image">
+            <?php if(!empty($item->pic_filename)): ?>
+                <img src="<?= base_url('uploads/item_pics/' . $item->pic_filename) ?>" alt="<?= $item->name ?>" class="item-img">
+            <?php else: ?>
+                <div class="item-initial"><?= substr($item->name, 0, 1) ?></div>
+            <?php endif; ?>
+        </div>
+        <div class="item-details">
+            <h4 class="item-name"><?= htmlspecialchars($item->name) ?></h4>
+            <?php if(!empty($item->attributes)): ?>
+                <div class="item-attributes">
+                    <?php foreach($item->attributes as $attr): ?>
+                        <span class="attribute-badge"><?= htmlspecialchars($attr->attribute_value) ?></span>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+            <div class="item-meta">
+                <span class="item-category"><?= $item->category ?></span>
+                <span class="item-price"><?= to_currency($item->unit_price) ?></span>
+                <span class="item-stock <?= $item->quantity > $item->reorder_level ? 'in-stock' : 'low-stock' ?>">
+                    <?= number_format($item->quantity, 2) ?>
+                </span>
+            </div>
+        </div>
+        <button class="item-action-btn" data-item-id="<?= $item->item_id ?>">
+            <i class="icon-chevron-right"></i>
+        </button>
+    </div>
+<?php endforeach; ?>
+    </div>
+</div>
+
+<style>
+    /* Container styles */
+    .pwa-container {
+        padding: 15px;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        box-sizing: border-box;
+        overflow-x: hidden; /* Prevent horizontal scrolling */
+    }
+
+        /* Categories container styles */
+    .categories-container {
+        width: 100%;
+        overflow-x: auto;
+        margin-bottom: 10px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .categories-scroll {
+        display: flex;
+        gap: 8px;
+        padding-bottom: 5px; /* Space for scrollbar */
+        width: max-content; /* Allow horizontal scrolling */
+    }
+
+    .category-badge {
+        padding: 6px 12px;
+        background: #f0f0f0;
+        border-radius: 16px;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .category-badge:hover {
+        background: #e0e0e0;
+    }
+
+    .category-badge.active {
+        background: #2a7f00;
+        color: white;
+        font-weight: bold;
+    }
+
+    /* Hide scrollbar but keep functionality */
+    .categories-container::-webkit-scrollbar {
+        height: 3px;
+    }
+
+    .categories-container::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 3px;
+    }
+    
+    /* Header styles */
+    .items-header {
+        margin-bottom: 20px;
+        width: 100%;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        margin-bottom: 10px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+    
+    .filter-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+    }
+    
+    .filter-select {
+        flex-grow: 1;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: white;
+        max-width: 100%;
+    }
+    
+    .stock-filter {
+        padding: 4px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    
+    /* Item list styles */
+    .items-list {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+        overflow-y: auto; /* Vertical scrolling only */
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    }
+    
+    /* Item card styles */
+    .item-card {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 12px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+        /**max-width: clamp(280px, 90%, 340px);*/
+        min-width: 340px;
+    }
+    
+    .item-image {
+        flex-shrink: 0;
+        width: 60px;
+        height: 60px;
+        border-radius: 4px;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    .item-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .item-initial {
+        font-size: 24px;
+        font-weight: bold;
+        color: #666;
+    }
+    
+    .item-details {
+        flex-grow: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+    
+    .item-name {
+        margin: 0 0 5px 0;
+        color: #222;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+    }
+    
+    .item-meta {
+        display: flex;
+        gap: 10px;
+        font-size: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .item-category {
+        color: #666;
+        white-space: nowrap;
+    }
+
+    .item-attributes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 5px 0;
+    font-size: 12px;
+    }
+
+    .attribute-badge {
+    display: inline-block;
+    background: #f0f0f0;
+    padding: 3px 8px;
+    border-radius: 12px;
+    color: #555;
+    white-space: nowrap;
+    }
+
+    .attribute-name {
+        font-weight: bold;
+        margin-right: 3px;
+        color: #333;
+    }
+
+    /* For tooltip on hover */
+    .attribute-badge:hover {
+        overflow: visible;
+        z-index: 1;
+    }
+
+    .item-price {
+        color: #2a7f00;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+    
+    .item-stock {
+        font-size: 13px;
+        font-weight: bold;
+        padding: 2px 6px;
+        border-radius: 4px;
+        white-space: nowrap;
+    }
+    
+    .in-stock {
+        background: #e6f7e6;
+        color: #2a7f00;
+    }
+    
+    .low-stock {
+        background: #fff3e6;
+        color: #cc6600;
+    }
+    
+    .item-action-btn {
+        background: none;
+        border: none;
+        color: #666;
+        font-size: 20px;
+        padding: 0 5px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    
+    .icon-chevron-right::before {
+        content: "→";
+    }
+</style>
+
+<script>
+    // Basic interaction example
+    document.querySelectorAll('.item-action-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        window.location.href = '<?= site_url('items/view/') ?>' + this.dataset.itemId;
+        });
+    });
+
+    // Search functionality
+    document.getElementById('search-items').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const items = document.querySelectorAll('.item-card');
+        
+        items.forEach(item => {
+            const itemName = item.querySelector('.item-name').textContent.toLowerCase();
+            if(itemName.includes(searchTerm)) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+
+    // Category Badge Filtering
+    document.querySelectorAll('.category-badge').forEach(badge => {
+        badge.addEventListener('click', function() {
+            // Remove active class from all badges
+            document.querySelectorAll('.category-badge').forEach(b => b.classList.remove('active'));
+            // Add active to clicked badge
+            this.classList.add('active');
+            
+            const selectedCategory = this.dataset.category;
+            const items = document.querySelectorAll('.item-card');
+            
+            items.forEach(item => {
+                if (selectedCategory === '') {
+                    // Show all items when "All" is selected
+                    item.style.display = 'flex';
+                } else {
+                    // Show only items matching the selected category
+                    item.style.display = (item.dataset.category === selectedCategory) 
+                        ? 'flex' 
+                        : 'none';
+                }
+            });
+        });
+    });
+
+    // Stock filter
+    document.querySelectorAll('.stock-filter').forEach(filter => {
+        filter.addEventListener('click', function() {
+            const filterType = this.classList.contains('in-stock') ? 'in-stock' : 'low-stock';
+            const items = document.querySelectorAll('.item-card');
+            
+            items.forEach(item => {
+                const stockElement = item.querySelector('.item-stock');
+                if(this.classList.contains('active')) {
+                    // If filter is already active, show all items
+                    item.style.display = 'flex';
+                    this.classList.remove('active');
+                } else {
+                    // Otherwise filter by stock type
+                    if(stockElement.classList.contains(filterType)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                    this.classList.add('active');
+                }
+            });
+        });
+    });
+</script>
+
+<?php $this->load->view("pwa/partial/footer"); ?>
